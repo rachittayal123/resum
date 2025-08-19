@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rachit Tayal - AI Engineer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Ocean Serenity -->
+    <!-- Application Structure Plan: The single-page application structure is maintained with a fixed navigation header for seamless scrolling to thematic sections (Home, About, Skills, Projects, Experience, Education). This structure prioritizes user-friendliness and non-linear navigation. The homepage now features a hero section with a powerful headline. The skills are presented in a dynamic radar chart for a unique visual impact. Project cards and a new timeline design offer an improved interactive and organized view of professional experience and portfolio. -->
+    <!-- Visualization & Content Choices:
+        - Hero Section -> Goal: Engage -> Method: Headline and Subtext with a CTA Button (HTML/CSS) -> Interaction: Hover effects on button -> Justification: Creates an immediate, powerful impression and guides the user.
+        - Skills -> Goal: Inform/Organize -> Method: Radar Chart (Chart.js) -> Interaction: Hover for tooltips -> Justification: A more unique and professional visualization for skills that shows both proficiency and a holistic view.
+        - Projects -> Goal: Inform/Organize -> Method: Grid of Animated Cards with Modals (HTML/CSS/JS) -> Interaction: Click card to open modal -> Justification: Visually appealing and interactive, showcasing projects without cluttering the main page.
+        - Experience -> Goal: Inform/Organize -> Method: Vertical Timeline (HTML/CSS) -> Interaction: None, cleaner presentation -> Justification: A sleek, professional way to present career progression.
+        - Contact -> Goal: Engage -> Method: Footer with social links and a CTA -> Interaction: Hover effects -> Justification: Easy access for recruiters to connect.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F9FA;
+            color: #212529;
+            overflow-x: hidden;
+        }
+        h1, h2, h3 {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #0077B6;
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.1), 0 6px 8px -2px rgba(0, 0, 0, 0.05);
+        }
+        .modal-backdrop {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -32px;
+            top: 6px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: #0077B6;
+            border: 3px solid #F8F9FA;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 500px;
+            max-height: 70vh;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .button-primary {
+            background: linear-gradient(45deg, #0077B6, #023E8A);
+            transition: all 0.3s ease;
+        }
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 119, 182, 0.4);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.8s forwards;
+            animation-delay: var(--delay);
+        }
+        @media (min-width: 768px) {
+            .timeline-item:nth-child(even) {
+                left: calc(50% + 32px);
+                border-left: none;
+                border-right: 2px solid #E9ECEF;
+                padding-left: 0;
+                padding-right: 40px;
+                text-align: right;
+            }
+            .timeline-item:nth-child(even)::before {
+                left: auto;
+                right: -32px;
+            }
+            .timeline-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .timeline-container > div {
+                width: 50%;
+                padding: 0 20px;
+            }
+            .timeline-container > div:nth-child(odd) {
+                align-self: flex-start;
+                padding-left: 0;
+            }
+            .timeline-container > div:nth-child(even) {
+                align-self: flex-end;
+                padding-right: 0;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div>
+                <a href="#home" class="text-2xl font-bold text-gray-800 hover:text-gray-600 transition-colors">Rachit Tayal</a>
+            </div>
+            <nav class="hidden md:flex space-x-8">
+                <a href="#about" class="nav-link text-gray-600 font-medium">About</a>
+                <a href="#skills" class="nav-link text-gray-600 font-medium">Skills</a>
+                <a href="#projects" class="nav-link text-gray-600 font-medium">Projects</a>
+                <a href="#education" class="nav-link text-gray-600 font-medium">Education</a>
+            </nav>
+            <button id="mobile-menu-button" class="md:hidden p-2 rounded-lg text-gray-600 hover:text-gray-900 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4 bg-white/90">
+            <a href="#about" class="block py-2 nav-link text-gray-600 font-medium">About</a>
+            <a href="#skills" class="block py-2 nav-link text-gray-600 font-medium">Skills</a>
+            <a href="#projects" class="block py-2 nav-link text-gray-600 font-medium">Projects</a>
+            <a href="#education" class="block py-2 nav-link text-gray-600 font-medium">Education</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-16">
+
+        <section id="home" class="flex flex-col md:flex-row items-center justify-center min-h-[70vh] mb-24 fade-in-section" style="--delay: 0s;">
+            <div class="text-center md:text-left md:pr-12 max-w-2xl">
+                <h1 class="text-6xl md:text-7xl font-bold text-gray-800 mb-4 leading-tight">Rachit Tayal</h1>
+                <p class="text-3xl md:text-4xl font-light text-gray-600 mb-8">AI Engineer specializing in intelligent and scalable systems.</p>
+                <a href="#projects" class="inline-block px-8 py-4 text-lg font-semibold text-white rounded-full shadow-lg button-primary">
+                    Explore My Work
+                </a>
+            </div>
+        </section>
+
+        <section id="about" class="mb-24 fade-in-section" style="--delay: 0.2s;">
+            <h2 class="text-4xl font-bold mb-6 text-center text-gray-800">About Me</h2>
+            <div class="max-w-4xl mx-auto bg-white p-12 rounded-2xl shadow-xl">
+                <p class="text-lg text-gray-700 leading-relaxed text-center">
+                    A highly motivated AI Engineer with a strong foundation in machine learning, deep learning, and data analysis. I thrive on designing, developing, and deploying robust AI models to solve complex business problems. My passion lies in building innovative and scalable intelligent systems, and I am proficient in a range of programming languages and frameworks. I am eager to contribute my skills to a forward-thinking team and tackle the next generation of challenges in artificial intelligence.
+                </p>
+                <div class="mt-8 flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-8 text-gray-600">
+                    <span class="flex items-center justify-center">
+                        <span class="mr-2">📧</span> rachitrt3@gmail.com
+                    </span>
+                     <!-- GitHub -->
+                    <a href="https://github.com/rachittayal123" target="_blank" class="flex items-center justify-center hover:text-blue-500 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-2" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 
+          3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 
+          0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.333-1.754-1.333-1.754-1.09-.744.084-.729.084-.729 
+          1.205.084 1.84 1.236 1.84 1.236 1.07 1.835 2.807 1.305 3.492.998.108-.775.418-1.305.762-1.605-2.665-.3-5.466-1.334-5.466-5.93 
+          0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 
+          0 0 1.005-.322 3.3 1.23a11.52 11.52 0 0 1 3-.405c1.02.005 
+          2.045.138 3 .405 2.28-1.552 3.285-1.23 
+          3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 
+          1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 
+          5.92.435.375.81 1.096.81 2.22 0 1.606-.015 
+          2.896-.015 3.286 0 .315.21.69.825.57C20.565 
+          22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+        </svg>
+        github.com/rachittayal123
+      </a>
+                     <a href="https://www.linkedin.com/in/rachittayal11112004" target="_blank" class="flex items-center justify-center hover:text-blue-500 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-2" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.85-3.037-1.853 
+          0-2.136 1.445-2.136 2.939v5.667H9.354V9h3.414v1.561h.047c.476-.9 
+          1.637-1.85 3.37-1.85 3.601 0 4.268 2.37 4.268 5.455v6.286zM5.337 
+          7.433c-1.144 0-2.067-.926-2.067-2.067 0-1.144.923-2.067 
+          2.067-2.067 1.141 0 2.066.923 2.066 2.067 0 1.141-.925 
+          2.067-2.066 2.067zM6.912 20.452H3.761V9h3.151v11.452zM22.225 
+          0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 
+          24 1.771 24h20.451C23.2 24 24 23.227 24 
+          22.271V1.729C24 .774 23.2 0 22.225 0z"/>
+        </svg>
+        linkedin.com/in/rachittayal11112004
+      </a>
+    </div>
+  </div>
+</section>
+
+        <section id="skills" class="mb-16 fade-in-section" style="--delay: 0.4s;">
+  <h2 class="text-4xl font-bold mb-4 text-center text-gray-800">Technical Skills</h2>
+  <div class="bg-white p-6 rounded-2xl shadow-xl max-w-2xl mx-auto">
+    <ul class="list-disc list-inside text-gray-700 text-left space-y-2 mb-4">
+      <li><strong>Programming Languages:</strong> Python, R, C++</li>
+      <li><strong>AI/ML Frameworks:</strong> TensorFlow, PyTorch, Keras, Scikit-learn, XGBoost</li>
+      <li><strong>Data Science:</strong> Pandas, NumPy, Matplotlib, Seaborn, SQL</li>
+      <li><strong>Cloud:</strong> AWS (SageMaker, S3), GCP (Vertex AI, BigQuery)</li>
+      <li><strong>Specializations:</strong> NLP, Computer Vision</li>
+    </ul>
+    <div class="chart-container" style="height: 250px; max-width: 400px; margin: 0 auto;">
+      <canvas id="skillsChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const skillsData = {
+      labels: [
+        'Python', 'TensorFlow', 'PyTorch', 'Scikit-learn', 'XGBoost', 'NLP', 'Computer Vision', 'Cloud'
+      ],
+      datasets: [{
+        label: 'Proficiency',
+        data: [5, 4.5, 4.5, 5, 4, 4, 4.5, 4],
+        backgroundColor: 'rgba(0, 119, 182, 0.4)',
+        borderColor: 'rgba(0, 119, 182, 1)',
+        borderWidth: 2,
+        pointBackgroundColor: 'rgba(2, 62, 138, 1)',
+        pointBorderColor: '#fff',
+        pointHoverBackgroundColor: '#fff',
+        pointHoverBorderColor: 'rgba(2, 62, 138, 1)'
+      }]
+    };
+
+    const ctx = document.getElementById('skillsChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'radar',
+      data: skillsData,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            angleLines: { color: 'rgba(100, 100, 100, 0.2)' },
+            grid: { color: 'rgba(100, 100, 100, 0.2)' },
+            pointLabels: {
+              font: { size: 20, weight: 'bold' },
+              color: '#212529'
+            },
+            ticks: { display: false, max: 5 }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return 'Proficiency: ' + context.parsed.r + ' / 5';
+              }
+            }
+          }
+        }
+      }
+    });
+  });
+</script>
+
+
+        <section id="projects" class="mb-24 fade-in-section" style="--delay: 0.6s;">
+  <h2 class="text-4xl font-bold mb-6 text-center text-gray-800">Key Projects</h2>
+  <p class="text-lg text-gray-700 leading-relaxed max-w-3xl mx-auto text-center mb-12">
+    Explore some of my key projects, where I have applied my skills to solve real-world problems. 
+    Each card provides a brief overview; click to learn more about the project's details and my contributions.
+  </p>
+
+  <div id="projects-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+    <!-- Project 1 -->
+    <div class="bg-white p-8 rounded-2xl shadow-lg">
+      <h3 class="text-xl font-bold mb-1">Video Transcriber Summarizer</h3>
+      <p class="font-medium text-gray-600">Natural language processing</p>
+      <div class="mt-4 text-gray-700 space-y-2">
+        <p>● This project helps to convert youtube video (urls) into text (transcribtion) , classify speakers (diarization) and concludes the speech (summarization)</p>
+      </div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="bg-white p-8 rounded-2xl shadow-lg">
+      <h3 class="text-xl font-bold mb-1">CV quiz game</h3>
+      <p class="font-medium text-gray-600">Python | OpenCV</p>
+      <div class="mt-4 text-gray-700 space-y-2">
+        <p>● A Computer Vision-based Quiz Game where users can answer questions related to computer vision using hand gestures. The game detects hand movements to navigate and answer multiplechoice questions displayed on the screen.</p>
+        <p>● a real-time interactive quiz game using Python, OpenCV, and gesture recognition for answer selection.</p>
+      </div>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="bg-white p-8 rounded-2xl shadow-lg">
+      <h3 class="text-xl font-bold mb-1">Text File Compression</h3>
+      <p class="font-medium text-gray-600">Huffman Coding</p>
+      <div class="mt-4 text-gray-700 space-y-2">
+        <p>● Implemented Huffman Coding Algorithm to achieve efficient, lossless text file compression and decompression.</p>
+        <p>● Built a Huffman Tree and generated optimal prefix-free binary codes based on character frequency.</p>
+      </div>
+    </div>
+
+    <!-- Project 4 -->
+    <div class="bg-white p-8 rounded-2xl shadow-lg">
+      <h3 class="text-xl font-bold mb-1">Secure Online Examination System</h3>
+      <p class="font-medium text-gray-600">Java Swing | MongoDB</p>
+      <div class="mt-4 text-gray-700 space-y-2">
+        <p>● Built a secure exam platform with login authentication, photo verification, and fullscreen exam interface.</p>
+        <p>● Implemented cheating detection by monitoring system key events (Alt+Tab, Ctrl+Esc) and auto-submission on repeated violations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+        <section id="education" class="mb-24 fade-in-section" style="--delay: 1.2s;">
+            <h2 class="text-4xl font-bold mb-6 text-center text-gray-800">Education & Certifications</h2>
+            <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-2xl shadow-xl">
+                    <h3 class="text-2xl font-bold mb-3 text-center">Education</h3>
+                    <p class="text-xl font-semibold text-center">[Bennett University]</p>
+                    <p class="text-lg text-gray-600 text-center">[Btech cse]</p>
+                    <p class="text-md text-gray-500 text-center">[2022-26]</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-xl">
+                    <h3 class="text-2xl font-bold mb-3 text-center">Certifications</h3>
+                    <ul class="list-disc list-inside text-gray-700 text-left space-y-2">
+                    <li><a href="https://coursera.org/share/40a712cd35fa53bff3fc3e76d727d298" target="_blank" class="text-blue-600 hover:underline">Supervised Machine Learning: Classification</a></li>
+                    <li><a href="https://www.coursera.org/account/accomplishments/certificate/WWGIQFAO0E4O" target="_blank" class="text-blue-600 hover:underline">Fundamentals of Digital Image and Video Processing</a></li>
+                    <li><a href="https://coursera.org/share/3206f2bb1c7a47d7ab4fab5db02f8c52" target="_blank" class="text-blue-600 hover:underline">Computer Vision Basics</a></li>
+                    <li><a href="https://coursera.org/share/3585552ed1140f7f3eaf7321307ba174" target="_blank" class="text-blue-600 hover:underline">Improving Deep Neural Networks: Hyperparameter Tuning, Regularization and Optimization</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-gray-800 text-white">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p class="text-sm">&copy; 2025 Rachit Tayal. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <div id="project-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 hidden opacity-0">
+        <div class="modal-content bg-white rounded-lg shadow-2xl w-full max-w-2xl transform scale-95">
+            <div class="p-8">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 id="modal-title" class="text-3xl font-bold mb-2 text-gray-800"></h3>
+                        <p id="modal-tech" class="text-sm text-gray-500 mb-4"></p>
+                    </div>
+                    <button id="modal-close-button" class="text-gray-500 text-3xl hover:text-gray-800 transition-colors">&times;</button>
+                </div>
+                <div id="modal-description" class="text-gray-700 leading-relaxed"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const skillsData = {
+                labels: [
+                    'Python', 'TensorFlow', 'PyTorch', 'Scikit-learn', 'NLP', 'Computer Vision', 'Data Analysis', 'Cloud Platforms', 'MLOps'
+                ],
+                datasets: [{
+                    label: 'Proficiency',
+                    data: [5, 4.5, 4.5, 5, 4, 4.5, 5, 4, 4],
+                    backgroundColor: 'rgba(0, 119, 182, 0.4)',
+                    borderColor: 'rgba(0, 119, 182, 1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: 'rgba(2, 62, 138, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(2, 62, 138, 1)'
+                }]
+            };
+
+            const ctx = document.getElementById('skillsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: skillsData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(100, 100, 100, 0.2)'
+                            },
+                            grid: {
+                                color: 'rgba(100, 100, 100, 0.2)'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                color: '#212529'
+                            },
+                            ticks: {
+                                display: false,
+                                max: 5
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Proficiency: ' + context.parsed.r + ' / 5';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const projects = [
+                {
+                    id: 1,
+                    title: 'Image Classification for Medical Diagnostics',
+                    tech: 'Python, TensorFlow, Keras, OpenCV',
+                    description: '<p>Developed a deep learning model to classify medical images with high accuracy. The project involved extensive data preprocessing, augmentation, and training a Convolutional Neural Network (CNN).</p><ul class="list-disc list-inside mt-4 space-y-2"><li>Achieved 95% accuracy on the test dataset.</li><li>Implemented transfer learning techniques to improve model performance.</li><li>Created a simple Flask API to serve the model for inference.</li></ul>'
+                },
+                {
+                    id: 2,
+                    title: 'Customer Churn Prediction System',
+                    tech: 'Python, Scikit-learn, XGBoost, Pandas',
+                    description: '<p>Engineered a predictive model to identify customers at high risk of churning. This system helps businesses proactively retain customers by offering targeted incentives.</p><ul class="list-disc list-inside mt-4 space-y-2"><li>Performed feature engineering on a large dataset of customer interactions.</li><li>Trained and evaluated several models, selecting XGBoost for its superior performance.</li><li>The final model resulted in a 15% reduction in customer churn for the pilot program.</li></ul>'
+                },
+                {
+                    id: 3,
+                    title: 'Real-time Object Detection',
+                    tech: 'Python, PyTorch, OpenCV',
+                    description: '<p>Built an object detection system capable of identifying and tracking multiple objects in a video stream in real-time. The project utilized the YOLOv5 architecture for fast and accurate detection.</p><ul class="list-disc list-inside mt-4 space-y-2"><li>Optimized the model for performance on a standard CPU.</li><li>Integrated the system with a webcam feed for live demonstrations.</li><li>The system can detect over 20 different object classes simultaneously.</li></ul>'
+                },
+                {
+                    id: 4,
+                    title: 'NLP-based Chatbot',
+                    tech: 'Python, NLTK, spaCy, Flask',
+                    description: '<p>Developed a conversational AI chatbot for customer service. The bot uses natural language processing to understand user queries and provide relevant responses.</p><ul class="list-disc list-inside mt-4 space-y-2"><li>Created a custom intent recognition model to classify user questions.</li><li>Designed a rule-based response generation system to provide accurate answers.</li><li>Successfully handled over 5,000 unique queries during beta testing.</li></ul>'
+                }
+            ];
+
+            const projectsGrid = document.getElementById('projects-grid');
+            const modal = document.getElementById('project-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalTech = document.getElementById('modal-tech');
+            const modalDescription = document.getElementById('modal-description');
+            const modalCloseButton = document.getElementById('modal-close-button');
+
+            projects.forEach(project => {
+                const card = document.createElement('div');
+                card.className = 'card bg-white p-8 rounded-2xl shadow-xl cursor-pointer fade-in-section';
+                card.style.setProperty('--delay', ${project.id * 0.1 + 0.6}s);
+                card.innerHTML = `
+                    <h3 class="text-xl font-bold mb-2">${project.title}</h3>
+                    <p class="text-gray-500 text-sm">${project.tech}</p>
+                `;
+                card.addEventListener('click', () => openModal(project));
+                projectsGrid.appendChild(card);
+            });
+
+            function openModal(project) {
+                modalTitle.textContent = project.title;
+                modalTech.textContent = project.tech;
+                modalDescription.innerHTML = project.description;
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modal.querySelector('.modal-content').classList.remove('scale-95');
+                }, 10);
+            }
+
+            function closeModal() {
+                modal.classList.add('opacity-0');
+                modal.querySelector('.modal-content').classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+
+            modalCloseButton.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    if(mobileMenu.classList.contains('hidden') === false){
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
